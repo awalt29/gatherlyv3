@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gatherly - SMS Event Planning</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            line-height: 1.6;
+            color: #333;
+        }
+        
+        .hero {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            text-align: center;
+            padding: 4rem 2rem;
+            min-height: 60vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .hero h1 {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            font-weight: 700;
+        }
+        
+        .hero p {
+            font-size: 1.2rem;
+            max-width: 600px;
+            margin-bottom: 2rem;
+            opacity: 0.9;
+        }
+        
+        .signup-form {
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            max-width: 400px;
+            width: 100%;
+        }
+        
+        .signup-form h2 {
+            color: #333;
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+        
+        .phone-input {
+            width: 100%;
+            padding: 1rem;
+            font-size: 1.1rem;
+            border: 2px solid #e1e5e9;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            transition: border-color 0.3s;
+        }
+        
+        .phone-input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .submit-btn {
+            width: 100%;
+            background: #4CAF50;
+            color: white;
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        
+        .submit-btn:hover {
+            background: #45a049;
+        }
+        
+        .submit-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        
+        .disclaimer {
+            margin-top: 1rem;
+            text-align: center;
+            color: #666;
+            font-size: 0.9rem;
+        }
+        
+        .how-it-works {
+            padding: 4rem 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .how-it-works h2 {
+            text-align: center;
+            font-size: 2.5rem;
+            margin-bottom: 3rem;
+            color: #333;
+        }
+        
+        .steps {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+        }
+        
+        .step {
+            text-align: center;
+            padding: 2rem;
+            border-radius: 12px;
+            background: #f8f9fa;
+            transition: transform 0.3s;
+        }
+        
+        .step:hover {
+            transform: translateY(-5px);
+        }
+        
+        .step h3 {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            color: #667eea;
+        }
+        
+        .features {
+            background: #f8f9fa;
+            padding: 4rem 2rem;
+        }
+        
+        .features-content {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .features h2 {
+            text-align: center;
+            font-size: 2.5rem;
+            margin-bottom: 2rem;
+            color: #333;
+        }
+        
+        .features ul {
+            list-style: none;
+            padding: 0;
+        }
+        
+        .features li {
+            padding: 1rem 0;
+            border-bottom: 1px solid #e1e5e9;
+            font-size: 1.1rem;
+        }
+        
+        .features li:last-child {
+            border-bottom: none;
+        }
+        
+        .success {
+            text-align: center;
+            color: #4CAF50;
+        }
+        
+        .success h3 {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+        }
+        
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 2rem;
+            }
+            
+            .hero p {
+                font-size: 1rem;
+            }
+            
+            .signup-form {
+                margin: 0 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Hero Section -->
+    <section class="hero">
+        <h1>🎉 Plan Events via Text Message</h1>
+        <p>Gatherly makes event planning effortless. Just text us and we'll help you coordinate with friends, find times that work, and discover great venues.</p>
+        
+        <!-- Signup Form -->
+        <div class="signup-form">
+            <h2>Get Started</h2>
+            <p style="color: #666; margin-bottom: 1rem;">Enter your phone number to receive your first text and start planning!</p>
+            
+            <form id="signup-form">
+                <input type="tel" 
+                       id="phone" 
+                       name="phone" 
+                       placeholder="(555) 123-4567" 
+                       class="phone-input"
+                       required>
+                <button type="submit" class="submit-btn">Start Planning! 🚀</button>
+            </form>
+            
+            <p class="disclaimer">
+                <small>By signing up, you'll receive text messages from Gatherly. Standard messaging rates may apply. 
+                Text STOP to opt out anytime.</small>
+            </p>
+        </div>
+    </section>
+
+    <!-- How It Works -->
+    <section class="how-it-works">
+        <h2>How Gatherly Works</h2>
+        <div class="steps">
+            <div class="step">
+                <h3>1. 📱 Text to Start</h3>
+                <p>Enter your phone number above or text us directly to begin planning your event.</p>
+            </div>
+            <div class="step">
+                <h3>2. 👥 Add Your Friends</h3>
+                <p>Tell us who you want to invite. We'll ask them about their availability via text.</p>
+            </div>
+            <div class="step">
+                <h3>3. 📅 Pick Perfect Times</h3>
+                <p>We'll find when everyone's available and suggest the best times for your event.</p>
+            </div>
+            <div class="step">
+                <h3>4. 🏢 Discover Great Venues</h3>
+                <p>Get personalized venue suggestions based on your activity and everyone's preferences.</p>
+            </div>
+            <div class="step">
+                <h3>5. 🎉 Send Invitations</h3>
+                <p>Once everything's set, we'll send final invitations with all the details and venue links.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="features">
+        <div class="features-content">
+            <h2>Why Choose Gatherly?</h2>
+            <ul>
+                <li>✨ <strong>No App Downloads</strong> - Works entirely via text messages</li>
+                <li>🤖 <strong>Smart Coordination</strong> - Automatically finds when everyone's free</li>
+                <li>🎯 <strong>Personalized Suggestions</strong> - Learns your group's preferences over time</li>
+                <li>📍 <strong>Venue Discovery</strong> - Get suggestions with direct Google Maps links</li>
+                <li>⚡ <strong>Lightning Fast</strong> - Plan events in minutes, not hours</li>
+                <li>🔒 <strong>Privacy First</strong> - Your data stays secure and private</li>
+            </ul>
+        </div>
+    </section>
+
+    <script>
+        // Phone number formatting and validation
+        document.getElementById('phone').addEventListener('input', function(e) {
+            let value = e.target.value.replace(/\D/g, '');
+            if (value.length >= 6) {
+                value = value.replace(/(\d{3})(\d{3})(\d{4})/, '($1) $2-$3');
+            } else if (value.length >= 3) {
+                value = value.replace(/(\d{3})(\d{1,3})/, '($1) $2');
+            }
+            e.target.value = value;
+        });
+
+        // Form submission
+        document.getElementById('signup-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const phone = document.getElementById('phone').value;
+            const submitBtn = document.querySelector('.submit-btn');
+            
+            // Disable button during submission
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Sending...';
+            
+            fetch('/signup', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ phone: phone })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    document.querySelector('.signup-form').innerHTML = `
+                        <div class="success">
+                            <h3>🎉 Welcome to Gatherly!</h3>
+                            <p>Check your phone - you should receive a welcome text message shortly!</p>
+                            <p>Reply with your name to start planning your first event.</p>
+                        </div>`;
+                } else {
+                    alert(data.message || 'Something went wrong. Please try again.');
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = 'Start Planning! 🚀';
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Something went wrong. Please try again.');
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Start Planning! 🚀';
+            });
+        });
+    </script>
+</body>
+</html>
