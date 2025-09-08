@@ -94,7 +94,6 @@ Or use these commands:
         for i, overlap in enumerate(overlaps[:10], 1):  # Show top 10
             time_slot = overlap.time_slot
             coverage = f"{overlap.guest_count}/{total_guests}"
-            score = f"{overlap.score():.1f}"
             
             # Show who's available
             available_guests = ", ".join(time_slot.guests)
@@ -102,7 +101,6 @@ Or use these commands:
             message += f"""{i}. {time_slot.format_date_display()}
    ⏰ {time_slot.format_time_display()}
    👥 {coverage} guests ({overlap.coverage_percentage:.0f}%)
-   🏆 Score: {score}
    ✅ Available: {available_guests}
 
 """
@@ -169,7 +167,7 @@ Reply with the number of your preferred time."""
 ⏰ {time_slot.format_time_display()}
 👥 {len(time_slot.guests)}/{selected_overlap.total_guests} guests ({coverage_pct:.0f}%)
 
-✅ Available: {available_guests}"""
+Available: {available_guests}"""
         
         if missing_guests:
             message += f"""
