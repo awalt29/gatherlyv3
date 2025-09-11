@@ -454,8 +454,11 @@ Current date: {event.get_workflow_data('dates_text', 'current dates')}"""
                     Availability.query.filter_by(guest_id=guest.id).delete()
                     logger.info(f"Deleted availability records for guest {guest.id}")
                     
-                    # Delete guest state records
-                    GuestState.query.filter_by(guest_id=guest.id).delete()
+                    # Delete guest state records (linked by phone_number and event_id)
+                    GuestState.query.filter_by(
+                        phone_number=guest.phone_number,
+                        event_id=guest.event_id
+                    ).delete()
                     logger.info(f"Deleted guest state records for guest {guest.id}")
                     
                     # Now delete the guest
