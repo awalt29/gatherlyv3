@@ -421,8 +421,8 @@ Current date: {event.get_workflow_data('dates_text', 'current dates')}"""
                 db.session.commit()
                 return self._show_edit_menu(event)
             
-            # Get current guests
-            guests = event.guests
+            # Get current guests - make a copy to avoid modification issues
+            guests = list(event.guests)
             if not guests:
                 event.set_workflow_data('removing_guests', False)
                 db.session.commit()
@@ -439,29 +439,33 @@ Current date: {event.get_workflow_data('dates_text', 'current dates')}"""
             
             # Remove selected guests
             removed_guests = []
-            guests_to_remove = []
             
-            # First, collect the guests to remove
-            for num in sorted(guest_numbers, reverse=True):  # Remove from end to avoid index issues
+            # Delete guests by ID to avoid index issues
+            for num in guest_numbers:
                 if 1 <= num <= len(guests):
                     guest = guests[num - 1]
                     removed_guests.append(guest.name)
-                    guests_to_remove.append(guest)
-                    logger.info(f"Marking guest for removal: {guest.name}")
-            
-            # Then delete them
-            for guest in guests_to_remove:
-                db.session.delete(guest)
-                logger.info(f"Deleted guest: {guest.name}")
+                    logger.info(f"Removing guest: {guest.name} (ID: {guest.id})")
+                    
+                    # First delete related records to avoid foreign key constraints
+                    from app.models import Availability, GuestState
+                    
+                    # Delete availability records
+                    Availability.query.filter_by(guest_id=guest.id).delete()
+                    logger.info(f"Deleted availability records for guest {guest.id}")
+                    
+                    # Delete guest state records
+                    GuestState.query.filter_by(guest_id=guest.id).delete()
+                    logger.info(f"Deleted guest state records for guest {guest.id}")
+                    
+                    # Now delete the guest
+                    db.session.delete(guest)
             
             # Clear removal flag
             event.set_workflow_data('removing_guests', False)
             db.session.commit()
             
             logger.info(f"Successfully removed guests: {removed_guests}")
-            
-            # Refresh the event to get updated guest list
-            db.session.refresh(event)
             
             # Return to final confirmation
             return f"""✅ Removed guests: {', '.join(removed_guests)}
@@ -475,7 +479,7 @@ Current date: {event.get_workflow_data('dates_text', 'current dates')}"""
             logger.error(f"IndexError in guest removal: {e}")
             return "❌ Please use valid guest numbers (e.g., '1,3')."
         except Exception as e:
-            logger.error(f"Unexpected error in guest removal: {e}")
+            logger.error(f"Unexpected error in guest removal: {e}", exc_info=True)
             return "❌ Something went wrong removing guests. Please try again."
     
     def _process_guest_addition_from_edit(self, event, message: str):
