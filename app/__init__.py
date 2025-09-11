@@ -34,6 +34,10 @@ def create_app(config_name='development'):
     app.register_blueprint(main_bp)
     app.register_blueprint(sms_bp, url_prefix='/sms')
     
+    # Initialize admin
+    from app.admin import create_admin
+    create_admin(app)
+    
     # Create database tables
     with app.app_context():
         db.create_all()

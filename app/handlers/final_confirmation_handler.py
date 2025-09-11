@@ -58,7 +58,7 @@ class FinalConfirmationHandler:
                 return self._invalid_option_response(event)
                 
         except Exception as e:
-            logger.error(f"Error in final confirmation: {e}")
+            logger.error(f"Error in final confirmation: {e}", exc_info=True)
             return "Sorry, something went wrong. Please try again."
     
     def _handle_send_invitations(self, event):
@@ -414,9 +414,24 @@ Current date: {event.get_workflow_data('dates_text', 'current dates')}"""
     def _process_guest_removal(self, event, message: str):
         """Process guest removal selection"""
         try:
+            # Handle back command
+            if message.lower().strip() == 'back':
+                event.set_workflow_data('removing_guests', False)
+                event.set_workflow_data('in_edit_menu', True)
+                db.session.commit()
+                return self._show_edit_menu(event)
+            
+            # Get current guests
+            guests = event.guests
+            if not guests:
+                event.set_workflow_data('removing_guests', False)
+                db.session.commit()
+                return "❌ No guests to remove."
+            
             # Parse guest numbers
             guest_numbers = [int(x.strip()) for x in message.split(',')]
-            guests = event.guests
+            
+            logger.info(f"Processing guest removal: {guest_numbers} from {len(guests)} guests")
             
             # Validate numbers
             if any(num < 1 or num > len(guests) for num in guest_numbers):
@@ -424,22 +439,44 @@ Current date: {event.get_workflow_data('dates_text', 'current dates')}"""
             
             # Remove selected guests
             removed_guests = []
+            guests_to_remove = []
+            
+            # First, collect the guests to remove
             for num in sorted(guest_numbers, reverse=True):  # Remove from end to avoid index issues
-                guest = guests[num - 1]
-                removed_guests.append(guest.name)
+                if 1 <= num <= len(guests):
+                    guest = guests[num - 1]
+                    removed_guests.append(guest.name)
+                    guests_to_remove.append(guest)
+                    logger.info(f"Marking guest for removal: {guest.name}")
+            
+            # Then delete them
+            for guest in guests_to_remove:
                 db.session.delete(guest)
+                logger.info(f"Deleted guest: {guest.name}")
             
             # Clear removal flag
             event.set_workflow_data('removing_guests', False)
             db.session.commit()
+            
+            logger.info(f"Successfully removed guests: {removed_guests}")
+            
+            # Refresh the event to get updated guest list
+            db.session.refresh(event)
             
             # Return to final confirmation
             return f"""✅ Removed guests: {', '.join(removed_guests)}
 
 {self._show_final_confirmation(event)}"""
             
-        except (ValueError, IndexError):
+        except ValueError as e:
+            logger.error(f"ValueError in guest removal: {e}")
             return "❌ Please use valid guest numbers (e.g., '1,3')."
+        except IndexError as e:
+            logger.error(f"IndexError in guest removal: {e}")
+            return "❌ Please use valid guest numbers (e.g., '1,3')."
+        except Exception as e:
+            logger.error(f"Unexpected error in guest removal: {e}")
+            return "❌ Something went wrong removing guests. Please try again."
     
     def _process_guest_addition_from_edit(self, event, message: str):
         """Process guest addition from edit menu - just adds to invite list, no availability requests"""
