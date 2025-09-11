@@ -78,6 +78,22 @@ class ContactView(SecureModelView):
     def __init__(self, session):
         super(ContactView, self).__init__(Contact, session, name='Contacts', endpoint='contacts')
 
+class ContactPreferenceView(SecureModelView):
+    """Custom view for Contact Preferences"""
+    column_list = ['id', 'contact_id', 'event_id', 'preference_text', 'preference_category', 'created_at']
+    column_searchable_list = ['preference_text']
+    column_filters = ['preference_category', 'created_at']
+    column_labels = {
+        'contact_id': 'Contact ID',
+        'event_id': 'Event ID',
+        'preference_text': 'Preference',
+        'preference_category': 'Category',
+        'created_at': 'Created'
+    }
+    
+    def __init__(self, session):
+        super(ContactPreferenceView, self).__init__(ContactPreference, session, name='Contact Preferences', endpoint='contactpreferences')
+
 class DatabaseManagementView(BaseView):
     """Database management operations"""
     
@@ -155,6 +171,7 @@ def create_admin(app):
     admin.add_view(EventView(db.session))
     admin.add_view(GuestView(db.session))
     admin.add_view(ContactView(db.session))
+    admin.add_view(ContactPreferenceView(db.session))
     
     # Add custom views
     admin.add_view(DatabaseManagementView(name='Database', endpoint='databasemanagement'))
